@@ -1,0 +1,15 @@
+{
+    "API_TOKEN": "BZsX6ngxvhEBQOL",
+    "API_TOKEN_REAL": "vQIAUqbbqSDWhYj",
+    "SYMBOL": "stpRNG5",
+    "DURATION": 3,
+    "STAKE_INICIAL": 0.35,
+    "LIMIAR_DADOS_IA": 100,
+    "MAX_STREAK": 5,
+    "LIMIAR_CONFIANCA": 0.95,
+    "USE_REAL_MODE": true,
+    "USE_IA_STREAK": true,
+    "USE_NOVA_IA": true,
+    "MARTINGALE": 2.1,
+    "MAX_STAKE": 28.35
+}

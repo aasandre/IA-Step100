@@ -1,0 +1,2 @@
+O presente bot conta com duas IAs transformes. A primeira delas é a IA responsável por prevenir a ocorrência de streak losses (treinar_transformer.py). 
+A segunda IA é a de direção, cuja função é prever qual a melhor direção para operar, RISE ou FALL. Ela não efetua nenhum bloqueio, apenas prevê a direção. 

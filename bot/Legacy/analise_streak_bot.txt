@@ -1,0 +1,85 @@
+
+ANÁLISE COMPLETA: STREAK LOSSES E MELHORIA DO BOT DE OPERAÇÕES
+
+OBJETIVO:
+Reduzir streak losses ≥6 para no máximo 1 em 800 operações, idealmente 0.
+
+-----------------------------------
+DIAGNÓSTICO GERAL
+-----------------------------------
+
+1. IA DE STREAK (IA DE VETO)
+- Modelo: Transformer binário com seq_len = 10
+- Entrada: indicadores técnicos (normalizados)
+- Label: binário, com 1 para operações com streak >= 7
+- Problemas:
+  * Ignora contexto de decisões anteriores
+  * Não considera saída da IA de direção
+  * Perde previsibilidade em cenários de reversão e drawdown
+
+2. IA DE DIREÇÃO
+- Modelo: Transformer simples ou LSTM
+- Entrada: indicadores + valores técnicos
+- Label: baseado em acerto de direção (diferença de preço)
+- Problemas:
+  * Falta feedback cruzado com a IA streak
+  * Acerta direção, mas não evita sequência perigosa
+  * Não considera histórico ou contexto de perda
+
+3. DECISÃO FINAL
+- IA streak tem o poder de vetar a operação
+- IA de direção apenas indica rise/fall
+- Problemas:
+  * IA streak pode permitir operação ruim, mesmo com direção incerta
+  * Direção forte pode ser descartada se streak liberar incorretamente
+
+4. CAUSAS DOS STREAKS FREQUENTES
+- Modelos treinados com loss function padrão (BCELoss)
+- Dataset não é penalizado por gerar streaks longas
+- Nenhuma IA usa feedback do histórico recente
+- Falta de representação estatística de risco
+- Veto fixo com threshold rígido (0.5)
+
+-----------------------------------
+SOLUÇÕES ESTRATÉGICAS PROPOSTAS
+-----------------------------------
+
+1. MELHORAR IA STREAK COM MAIS CONTEXTO
+- Adicionar features como:
+  * Histórico de resultados anteriores (últimas 10)
+  * Probabilidade da direção prevista
+  * Lucro acumulado e stake relativo
+  * Frequência de perdas recentes
+- Melhorar o label: classes múltiplas (streak 5, 6, 7+)
+- Usar FocalLoss ou CustomLoss que penalize mais os falsos negativos em streaks altas
+
+2. INTEGRAR IA STREAK E DIREÇÃO
+- IA streak deve considerar a saída da IA direção
+- Combinar inputs como: [prob_direcao, stake, direção anterior]
+
+3. MEMÓRIA CONTEXTUAL DE RESULTADOS
+- Manter janela deslizante dos últimos N resultados
+- Usar isso como entrada para IA streak
+- Permite prever sequência perigosa
+
+4. VETO ADAPTATIVO
+- Threshold do veto deve ser dinâmico
+- Se últimas 3 operações forem perdidas → aumentar exigência de confiança
+
+5. FEEDBACK PÓS-OPERAÇÃO
+- Se operação real causar streak ≥ 6
+  * Alimentar este exemplo com peso aumentado no treinamento
+  * Ex: peso = 5.0
+
+6. BACKTEST FOCADO EM STREAK
+- Avaliar modelo com penalização explícita para streaks
+- Considerar streaks como falhas críticas
+
+-----------------------------------
+RESULTADO ESPERADO
+
+Com essas mudanças:
+✓ Detecção mais eficaz de riscos
+✓ Melhoria da assertividade sequencial
+✓ Diminuição de falsos positivos liberados pela IA streak
+✓ Redução gradual das streaks ≥6 para menos de 1 a cada 800 operações
